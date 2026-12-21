@@ -1,0 +1,2019 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>Wikipedia 'On This Day' — Instagram Carrousel Generator</title>
+    <!-- PWA & Mobile Home Screen App Meta Tags -->
+    <meta name="theme-color" content="#020617">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="OTD Studio">
+    <link id="appleTouchIconLink" rel="apple-touch-icon">
+    <link id="pwaManifestLink" rel="manifest">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,500&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                        cinzel: ['Cinzel', 'serif'],
+                        grotesk: ['Space Grotesk', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbars for studio panels */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(15, 23, 42, 0.05);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(100, 116, 139, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(100, 116, 139, 0.55);
+        }
+
+        /* Subtle grain texture for dark historical theme */
+        .bg-noise {
+            background-image: radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 0);
+            background-size: 16px 16px;
+        }
+
+        /* Paper texture simulation for Vintage Archive */
+        .bg-parchment {
+            background-color: #f4ebd8;
+            background-image: 
+                radial-gradient(at 20% 25%, rgba(194, 168, 120, 0.22) 0px, transparent 50%),
+                radial-gradient(at 80% 75%, rgba(161, 130, 82, 0.18) 0px, transparent 50%);
+        }
+
+        /* 4:5 Aspect Ratio Container */
+        .aspect-4-5 {
+            aspect-ratio: 4 / 5;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- Top Studio Navigation Bar -->
+    <header class="bg-slate-900/90 backdrop-blur-md border-b border-slate-800 sticky top-0 z-30">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center shadow-lg shadow-amber-500/20 text-slate-950 font-extrabold text-lg">
+                    W
+                </div>
+                <div>
+                    <h1 class="font-bold text-base sm:text-lg tracking-tight text-white leading-tight">
+                        Wikipedia <span class="text-amber-400">'On This Day'</span> Studio
+                    </h1>
+                    <p class="text-xs text-slate-400 hidden sm:block">Automatische Instagram Carrousel Generator (4:5)</p>
+                </div>
+            </div>
+
+            <!-- Live Wikipedia Status Badge -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="installAppBtn" type="button"
+                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-semibold text-amber-300 transition">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                    <span>Zet op telefoon</span>
+                </button>
+                <div id="wikiStatusBadge" class="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 border border-emerald-500/30 text-emerald-300">
+                    <span id="wikiStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="wikiStatusText">Verbinden met Wikipedia...</span>
+                </div>
+                <a id="wikiArticleLink" href="https://nl.wikipedia.org" target="_blank" rel="noopener noreferrer"
+                   class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+                    <span>Bronartikel</span>
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notification Toast (No alert() ever used) -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Mobile App Installation Guide Modal -->
+    <div id="installModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-700 rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 flex items-center justify-center text-slate-950 font-extrabold text-lg">
+                        W
+                    </div>
+                    <div>
+                        <h3 class="text-base font-bold text-white">Installeer OTD Studio als App</h3>
+                        <p class="text-xs text-slate-400">Volledig scherm zonder browserbalken</p>
+                    </div>
+                </div>
+                <button id="closeInstallModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center text-sm">
+                    ✕
+                </button>
+            </div>
+
+            <!-- Direct Android/Chrome Native Install Button (shown when browser supports it) -->
+            <button id="nativeInstallActionBtn" type="button" class="hidden w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-bold text-xs shadow-lg">
+                📲 Direct installeren op dit apparaat
+            </button>
+
+            <div class="space-y-3 text-xs text-slate-300">
+                <div class="p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700/70 space-y-1.5">
+                    <div class="font-bold text-amber-300 flex items-center gap-1.5">
+                        <span>🍎 iPhone / iPad (Safari)</span>
+                    </div>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-300 leading-relaxed">
+                        <li>Open de link van deze app in <strong>Safari</strong>.</li>
+                        <li>Tik onderaan op het <strong>Deel-icoon</strong> (vierkantje met pijl omhoog).</li>
+                        <li>Scroll omlaag en tik op <strong>'Zet op beginscherm'</strong>.</li>
+                        <li>Tik rechtsboven op <strong>'Voeg toe'</strong>.</li>
+                    </ol>
+                </div>
+
+                <div class="p-3.5 rounded-2xl bg-slate-800/70 border border-slate-700/70 space-y-1.5">
+                    <div class="font-bold text-emerald-300 flex items-center gap-1.5">
+                        <span>🤖 Android (Chrome)</span>
+                    </div>
+                    <ol class="list-decimal list-inside space-y-1 text-slate-300 leading-relaxed">
+                        <li>Open de link van deze app in <strong>Google Chrome</strong>.</li>
+                        <li>Tik rechtsboven op het menu (<strong>⋮</strong>).</li>
+                        <li>Kies <strong>'App installeren'</strong> of <strong>'Toevoegen aan startscherm'</strong>.</li>
+                    </ol>
+                </div>
+            </div>
+
+            <div class="pt-1 text-[11px] text-slate-400 leading-relaxed">
+                <strong>Tip:</strong> Sla het HTML-bestand op en sleep het gratis naar <strong>app.netlify.com/drop</strong> of <strong>tiiny.host</strong> om direct een eigen mobiele link te krijgen.
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Studio Workspace -->
+    <main class="flex-1 max-w-[1600px] w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- LEFT COLUMN: Wikipedia Source & Story Controls (5 cols on lg) -->
+        <section class="lg:col-span-5 flex flex-col gap-5">
+
+            <!-- Step 1: Date & Wikipedia Language Selector -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center text-xs">1</span>
+                        Kies Datum & Wikipedia Bron
+                    </h2>
+                    <div class="flex items-center gap-2">
+                        <button id="todayBtn" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-200 hover:text-amber-300 transition">
+                            Vandaag
+                        </button>
+                        <button id="randomDateBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-xs text-amber-300 font-medium transition">
+                            🎲 Willekeurige datum
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-12 gap-3 mb-4">
+                    <!-- Day Select -->
+                    <div class="col-span-3">
+                        <label for="daySelect" class="block text-xs font-medium text-slate-400 mb-1">Dag</label>
+                        <select id="daySelect" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500"></select>
+                    </div>
+                    <!-- Month Select -->
+                    <div class="col-span-5">
+                        <label for="monthSelect" class="block text-xs font-medium text-slate-400 mb-1">Maand</label>
+                        <select id="monthSelect" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500"></select>
+                    </div>
+                    <!-- Wikipedia Edition -->
+                    <div class="col-span-4">
+                        <label for="wikiLangSelect" class="block text-xs font-medium text-slate-400 mb-1">Wikipedia</label>
+                        <select id="wikiLangSelect" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-base sm:text-sm text-white focus:outline-none focus:border-amber-500">
+                            <option value="nl">🇳🇱 NL Wiki</option>
+                            <option value="en">🇬🇧 EN Wiki</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- English to Dutch Adaptation Notice -->
+                <div id="enWikiHelper" class="hidden mb-3 p-3 rounded-xl bg-indigo-950/50 border border-indigo-500/30 flex items-center justify-between gap-2">
+                    <span class="text-xs text-indigo-200">EN Wikipedia bron: verhaalopbouw in het Nederlands genereren?</span>
+                    <label class="inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="dutchStoryWrapperToggle" checked class="sr-only peer">
+                        <div class="w-9 h-5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all relative peer-checked:bg-amber-500"></div>
+                    </label>
+                </div>
+
+                <!-- Search & Sort Filter for Events -->
+                <div class="flex items-center gap-2 mb-3">
+                    <div class="relative flex-1">
+                        <input id="eventSearchInput" type="text" placeholder="Zoek op jaartal, persoon of trefwoord..."
+                            class="w-full bg-slate-800/90 border border-slate-700 rounded-xl pl-8 pr-3 py-2 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-500">
+                        <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                    </div>
+                    <select id="eventSortSelect" class="bg-slate-800 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-amber-500">
+                        <option value="oldest">Oud → Nieuw</option>
+                        <option value="newest">Nieuw → Oud</option>
+                    </select>
+                </div>
+
+                <!-- Events List from Wikipedia -->
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-medium text-slate-400">Gebeurtenissen op <strong id="selectedDateLabel" class="text-slate-200">7 december</strong>:</span>
+                    <span id="eventCountBadge" class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-400">Laden...</span>
+                </div>
+
+                <div id="eventsListContainer" class="max-h-64 overflow-y-auto space-y-2 pr-1">
+                    <!-- Populated via JS -->
+                </div>
+            </div>
+
+            <!-- Step 2: Narrative Style & Structure -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center text-xs">2</span>
+                        Verhaalopbouw & Instellingen
+                    </h2>
+                    <button id="regenerateStoryBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        Varieer opbouw
+                    </button>
+                </div>
+
+                <!-- Story Style Selector -->
+                <div class="mb-4">
+                    <label class="block text-xs font-medium text-slate-400 mb-2">Verhaalstijl</label>
+                    <div class="grid grid-cols-3 gap-2" id="storyStyleButtons">
+                        <button type="button" data-style="suspense" class="style-btn active px-2.5 py-2 rounded-xl text-xs font-semibold border border-amber-500 bg-amber-500/15 text-amber-300 transition text-center">
+                            Spannend & Mysterieus
+                        </button>
+                        <button type="button" data-style="immersive" class="style-btn px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-600 transition text-center">
+                            Historisch & Meeslepend
+                        </button>
+                        <button type="button" data-style="punchy" class="style-btn px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-600 transition text-center">
+                            Kort & Krachtig
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Instagram Handle Input -->
+                <div class="mb-3">
+                    <label for="igHandleInput" class="block text-xs font-medium text-slate-400 mb-1">Jouw Instagram-handle</label>
+                    <input id="igHandleInput" type="text" value="@onthisday.geschiedenis" placeholder="@jouwaccount"
+                        class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500">
+                </div>
+
+                <!-- Toggles for Suspense & Slides -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800">
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/60 cursor-pointer">
+                        <span class="text-xs text-slate-300">Verberg jaartal op Slide 1</span>
+                        <input type="checkbox" id="hideYearSlide1Toggle" class="w-4 h-4 accent-amber-500 rounded">
+                    </label>
+                    <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-800/60 border border-slate-700/60 cursor-pointer">
+                        <span class="text-xs text-slate-300">Slide 5 (Slot & CTA) tonen</span>
+                        <input type="checkbox" id="includeSlide5Toggle" checked class="w-4 h-4 accent-amber-500 rounded">
+                    </label>
+                </div>
+            </div>
+
+            <!-- Step 3: Direct Slide Text Editor -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-3">
+                    <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                        <span class="w-5 h-5 rounded-full bg-amber-500/20 text-amber-300 flex items-center justify-center text-xs">3</span>
+                        Slide Tekst Editor (<span id="editorSlideIndicator">Slide 1</span>)
+                    </h2>
+                    <span class="text-[11px] text-slate-400">Live bewerkbaar</span>
+                </div>
+
+                <!-- Slide Mini Tabs -->
+                <div id="editorSlideTabs" class="flex gap-1.5 mb-4 overflow-x-auto pb-1">
+                    <!-- Generated dynamically -->
+                </div>
+
+                <div class="space-y-3">
+                    <div>
+                        <label for="editEyebrow" class="block text-xs font-medium text-slate-400 mb-1">Label / Bovenkop</label>
+                        <input id="editEyebrow" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label for="editHeadline" class="block text-xs font-medium text-slate-400 mb-1">Hoofdkop / Datum</label>
+                        <input id="editHeadline" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm font-semibold text-white focus:outline-none focus:border-amber-500">
+                    </div>
+                    <div>
+                        <label for="editBody" class="block text-xs font-medium text-slate-400 mb-1">Verhaaltekst (gebruik lege regel voor alinea's)</label>
+                        <textarea id="editBody" rows="4" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-100 leading-relaxed focus:outline-none focus:border-amber-500"></textarea>
+                    </div>
+                    <div>
+                        <label for="editFooter" class="block text-xs font-medium text-slate-400 mb-1">Ondertekst / Call-to-action</label>
+                        <input id="editFooter" type="text" class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-300 focus:outline-none focus:border-amber-500">
+                    </div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- RIGHT COLUMN: Visual Themes, Live Instagram Preview & Export (7 cols on lg) -->
+        <section class="lg:col-span-7 flex flex-col gap-5">
+
+            <!-- Visual Theme & Image Controls -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                <div class="flex flex-wrap items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-2">Visueel Carrousel Thema</h2>
+                        <div class="flex flex-wrap gap-2" id="themeSelectorGroup">
+                            <button type="button" data-theme="dark-historical" class="theme-btn active px-3.5 py-2 rounded-xl text-xs font-semibold border border-amber-500 bg-slate-800 text-amber-300 flex items-center gap-2 transition">
+                                <span class="w-3 h-3 rounded-full bg-slate-950 border border-amber-400"></span>
+                                Donker Historisch
+                            </button>
+                            <button type="button" data-theme="vintage-archive" class="theme-btn px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-600 flex items-center gap-2 transition">
+                                <span class="w-3 h-3 rounded-full bg-[#e8dcc4] border border-amber-800"></span>
+                                Vintage Archief
+                            </button>
+                            <button type="button" data-theme="modern-editorial" class="theme-btn px-3.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800/60 text-slate-300 hover:border-slate-600 flex items-center gap-2 transition">
+                                <span class="w-3 h-3 rounded-full bg-white border border-red-600"></span>
+                                Modern Editorial
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Wikipedia Thumbnail Toggle -->
+                    <div class="flex flex-col items-start sm:items-end gap-1.5">
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer bg-slate-800/80 border border-slate-700 px-3.5 py-2 rounded-xl">
+                            <input type="checkbox" id="showWikiImageToggle" checked class="w-4 h-4 accent-amber-500 rounded">
+                            <span class="text-xs font-medium text-slate-200">Archieffoto tonen</span>
+                        </label>
+                        <span id="wikiImageStatus" class="text-[11px] text-slate-400">Beeld wordt geladen...</span>
+                    </div>
+                </div>
+
+                <!-- Optional Custom Image URL Override -->
+                <div class="mt-3 pt-3 border-t border-slate-800/80 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                    <input id="customImageUrlInput" type="url" placeholder="Optioneel: plak hier een eigen foto-URL ter vervanging van de Wikipedia-foto..."
+                        class="flex-1 bg-slate-800/80 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+                    <button id="clearCustomImageBtn" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs text-slate-300 transition shrink-0">
+                        Reset foto
+                    </button>
+                </div>
+            </div>
+
+            <!-- Live Instagram Post Mockup & Export Actions -->
+            <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+                <!-- Instagram Phone Frame Preview (7 cols on xl) -->
+                <div class="xl:col-span-7 flex flex-col items-center">
+                    <div class="w-full max-w-[440px] bg-white text-slate-900 rounded-3xl shadow-2xl overflow-hidden border border-slate-700/60">
+                        <!-- Instagram Top Header -->
+                        <div class="px-4 py-3 flex items-center justify-between border-b border-slate-100">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-amber-500 via-rose-500 to-purple-600 p-[2px]">
+                                    <div class="w-full h-full rounded-full bg-slate-900 text-amber-400 flex items-center justify-center font-bold text-xs">
+                                        OTD
+                                    </div>
+                                </div>
+                                <div>
+                                    <div class="text-xs font-bold text-slate-900 leading-none flex items-center gap-1">
+                                        <span id="igHeaderHandle">onthisday.geschiedenis</span>
+                                        <svg class="w-3.5 h-3.5 text-sky-500 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm-1.9 14.7L6 12.6l1.5-1.5 2.6 2.6 6.4-6.4 1.5 1.5-7.9 7.9z"/></svg>
+                                    </div>
+                                    <div class="text-[10px] text-slate-500 mt-0.5">Wikipedia Archief • <span id="igHeaderDate">7 december</span></div>
+                                </div>
+                            </div>
+                            <span id="slideCounterBadge" class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">
+                                1 / 5
+                            </span>
+                        </div>
+
+                        <!-- 4:5 Carousel Slide Canvas Preview -->
+                        <div class="relative w-full aspect-4-5 overflow-hidden select-none group" id="slidePreviewContainer">
+                            <!-- Rendered dynamically by JS -->
+                        </div>
+
+                        <!-- Instagram Bottom Action Bar -->
+                        <div class="px-4 py-3 bg-white">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-3.5 text-slate-800">
+                                    <svg class="w-6 h-6 hover:text-rose-500 transition cursor-pointer" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>
+                                    <svg class="w-6 h-6 hover:text-slate-500 transition cursor-pointer" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                                    <svg class="w-6 h-6 hover:text-slate-500 transition cursor-pointer" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                                </div>
+
+                                <!-- Carousel Dots -->
+                                <div id="igCarouselDots" class="flex items-center gap-1.5">
+                                    <!-- Dots rendered dynamically -->
+                                </div>
+
+                                <svg class="w-6 h-6 text-slate-800 hover:text-amber-500 transition cursor-pointer" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                            </div>
+                            <p class="text-xs text-slate-800 line-clamp-2">
+                                <span id="igFooterHandle" class="font-bold">onthisday.geschiedenis</span>
+                                <span id="igMiniCaptionPreview" class="text-slate-600">Op deze dag in de geschiedenis...</span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Slide Navigation Strip below phone -->
+                    <div class="flex items-center gap-3 mt-4">
+                        <button id="prevSlideBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition flex items-center gap-1.5">
+                            ← Vorige
+                        </button>
+                        <span id="slideNavLabel" class="text-xs font-medium text-slate-400">Slide 1 van 5</span>
+                        <button id="nextSlideBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-white transition flex items-center gap-1.5">
+                            Volgende →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Export & Instagram Caption Column (5 cols on xl) -->
+                <div class="xl:col-span-5 flex flex-col gap-5">
+
+                    <!-- PNG Export Card -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                        <h3 class="text-sm font-bold uppercase tracking-wider text-amber-400 mb-1">PNG Export (1080 × 1350 px)</h3>
+                        <p class="text-xs text-slate-400 mb-4">Download haarscherpe 4:5 afbeeldingen, direct klaar voor Instagram carrousels.</p>
+
+                        <div class="flex flex-col gap-2.5">
+                            <button id="downloadCurrentBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold text-xs transition flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                Download huidige slide (PNG)
+                            </button>
+
+                            <button id="downloadAllBtn" type="button" class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 text-slate-950 font-bold text-xs shadow-lg shadow-amber-500/20 transition flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                Download volledige carrousel (alle slides)
+                            </button>
+
+                            <button id="shareMobileBtn" type="button" class="w-full py-3 px-4 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-500/40 text-indigo-200 font-semibold text-xs transition flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4 text-indigo-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+                                Bewaar in Fotogalerij / Deel (Mobiel)
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Instagram Caption Generator Card -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-sm font-bold uppercase tracking-wider text-amber-400">Instagram Caption</h3>
+                            <button id="copyCaptionBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 text-emerald-300 text-xs font-semibold transition">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                                Kopieer caption
+                            </button>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-3">Automatisch opgesteld met hook, Wikipedia-bronvermelding en hashtags.</p>
+
+                        <textarea id="captionTextarea" rows="11" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 leading-relaxed focus:outline-none focus:border-amber-500"></textarea>
+                    </div>
+
+                </div>
+            </div>
+
+        </section>
+    </main>
+
+    <!-- Hidden High-Resolution Canvas (1080 x 1350) for PNG Export -->
+    <canvas id="exportCanvas" width="1080" height="1350" class="hidden"></canvas>
+
+    <script>
+        /**
+         * Calendar Constants & Application State
+         */
+        const MONTHS_NL = [
+            'januari', 'februari', 'maart', 'april', 'mei', 'juni',
+            'juli', 'augustus', 'september', 'oktober', 'november', 'december'
+        ];
+
+        const MONTHS_EN = [
+            'January', 'February', 'March', 'April', 'May', 'June',
+            'July', 'August', 'September', 'October', 'November', 'December'
+        ];
+
+        const DAYS_IN_MONTH = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+
+        const state = {
+            day: 7,
+            month: 12,
+            lang: 'nl',
+            dutchWrapperForEn: true,
+            events: [],
+            filteredEvents: [],
+            selectedEventIndex: 0,
+            searchQuery: '',
+            sortOrder: 'oldest',
+            storyStyle: 'suspense',
+            variationSeed: 0,
+            hideYearOnSlide1: false,
+            includeSlide5: true,
+            igHandle: '@onthisday.geschiedenis',
+            theme: 'dark-historical',
+            showWikiImage: true,
+            customImageUrl: '',
+            articleDetails: {
+                title: '',
+                extract: '',
+                thumbnail: null,
+                url: ''
+            },
+            loadedImageObj: null,
+            imageCorsSafe: false,
+            slides: [],
+            currentSlideIndex: 0
+        };
+
+        /**
+         * Cached DOM Element References
+         */
+        const els = {
+            wikiStatusBadge: document.getElementById('wikiStatusBadge'),
+            wikiStatusDot: document.getElementById('wikiStatusDot'),
+            wikiStatusText: document.getElementById('wikiStatusText'),
+            wikiArticleLink: document.getElementById('wikiArticleLink'),
+            toastContainer: document.getElementById('toastContainer'),
+            todayBtn: document.getElementById('todayBtn'),
+            randomDateBtn: document.getElementById('randomDateBtn'),
+            daySelect: document.getElementById('daySelect'),
+            monthSelect: document.getElementById('monthSelect'),
+            wikiLangSelect: document.getElementById('wikiLangSelect'),
+            enWikiHelper: document.getElementById('enWikiHelper'),
+            dutchStoryWrapperToggle: document.getElementById('dutchStoryWrapperToggle'),
+            eventSearchInput: document.getElementById('eventSearchInput'),
+            eventSortSelect: document.getElementById('eventSortSelect'),
+            selectedDateLabel: document.getElementById('selectedDateLabel'),
+            eventCountBadge: document.getElementById('eventCountBadge'),
+            eventsListContainer: document.getElementById('eventsListContainer'),
+            regenerateStoryBtn: document.getElementById('regenerateStoryBtn'),
+            igHandleInput: document.getElementById('igHandleInput'),
+            hideYearSlide1Toggle: document.getElementById('hideYearSlide1Toggle'),
+            includeSlide5Toggle: document.getElementById('includeSlide5Toggle'),
+            editorSlideIndicator: document.getElementById('editorSlideIndicator'),
+            editorSlideTabs: document.getElementById('editorSlideTabs'),
+            editEyebrow: document.getElementById('editEyebrow'),
+            editHeadline: document.getElementById('editHeadline'),
+            editBody: document.getElementById('editBody'),
+            editFooter: document.getElementById('editFooter'),
+            showWikiImageToggle: document.getElementById('showWikiImageToggle'),
+            wikiImageStatus: document.getElementById('wikiImageStatus'),
+            customImageUrlInput: document.getElementById('customImageUrlInput'),
+            clearCustomImageBtn: document.getElementById('clearCustomImageBtn'),
+            igHeaderHandle: document.getElementById('igHeaderHandle'),
+            igHeaderDate: document.getElementById('igHeaderDate'),
+            slideCounterBadge: document.getElementById('slideCounterBadge'),
+            slidePreviewContainer: document.getElementById('slidePreviewContainer'),
+            igCarouselDots: document.getElementById('igCarouselDots'),
+            igFooterHandle: document.getElementById('igFooterHandle'),
+            igMiniCaptionPreview: document.getElementById('igMiniCaptionPreview'),
+            prevSlideBtn: document.getElementById('prevSlideBtn'),
+            slideNavLabel: document.getElementById('slideNavLabel'),
+            nextSlideBtn: document.getElementById('nextSlideBtn'),
+            downloadCurrentBtn: document.getElementById('downloadCurrentBtn'),
+            downloadAllBtn: document.getElementById('downloadAllBtn'),
+            shareMobileBtn: document.getElementById('shareMobileBtn'),
+            installAppBtn: document.getElementById('installAppBtn'),
+            installModal: document.getElementById('installModal'),
+            closeInstallModalBtn: document.getElementById('closeInstallModalBtn'),
+            nativeInstallActionBtn: document.getElementById('nativeInstallActionBtn'),
+            copyCaptionBtn: document.getElementById('copyCaptionBtn'),
+            captionTextarea: document.getElementById('captionTextarea'),
+            exportCanvas: document.getElementById('exportCanvas')
+        };
+
+        let deferredInstallPrompt = null;
+
+        /**
+         * Initialize Progressive Web App (PWA) Manifest & Custom Home Screen App Icon
+         */
+        function initPWA() {
+            try {
+                // Generate crisp 512x512 App Icon dynamically
+                const iconCanvas = document.createElement('canvas');
+                iconCanvas.width = 512;
+                iconCanvas.height = 512;
+                const ictx = iconCanvas.getContext('2d');
+
+                // Background rounded square
+                ictx.fillStyle = '#020617';
+                ictx.fillRect(0, 0, 512, 512);
+
+                const grad = ictx.createLinearGradient(64, 64, 448, 448);
+                grad.addColorStop(0, '#f59e0b');
+                grad.addColorStop(1, '#ea580c');
+                ictx.fillStyle = grad;
+                ictx.beginPath();
+                ictx.roundRect(56, 56, 400, 400, 92);
+                ictx.fill();
+
+                ictx.fillStyle = '#020617';
+                ictx.font = '800 220px Inter, sans-serif';
+                ictx.textAlign = 'center';
+                ictx.textBaseline = 'middle';
+                ictx.fillText('W', 256, 240);
+
+                ictx.font = '700 44px Inter, sans-serif';
+                ictx.fillText('ON THIS DAY', 256, 385);
+
+                const iconDataUrl = iconCanvas.toDataURL('image/png');
+                const appleLink = document.getElementById('appleTouchIconLink');
+                if (appleLink) appleLink.href = iconDataUrl;
+
+                // Create dynamic Web App Manifest
+                const manifest = {
+                    name: "Wikipedia 'On This Day' Studio",
+                    short_name: "OTD Studio",
+                    description: "Automatische Instagram Carrousel Generator op basis van Wikipedia",
+                    start_url: window.location.href,
+                    display: "standalone",
+                    background_color: "#020617",
+                    theme_color: "#020617",
+                    icons: [
+                        {
+                            src: iconDataUrl,
+                            sizes: "512x512",
+                            type: "image/png",
+                            purpose: "any maskable"
+                        }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+                const manifestUrl = URL.createObjectURL(manifestBlob);
+                const manifestLink = document.getElementById('pwaManifestLink');
+                if (manifestLink) manifestLink.href = manifestUrl;
+            } catch (e) {
+                console.warn('PWA manifest initialisatie overgeslagen:', e);
+            }
+
+            // Capture native Android/Chrome install prompt
+            window.addEventListener('beforeinstallprompt', (e) => {
+                e.preventDefault();
+                deferredInstallPrompt = e;
+                if (els.nativeInstallActionBtn) {
+                    els.nativeInstallActionBtn.classList.remove('hidden');
+                }
+            });
+        }
+
+        /**
+         * Share or Save all Carousel PNGs directly to Mobile Camera Roll via Web Share API
+         */
+        async function shareCarouselOnMobile() {
+            const dateSlug = `${state.day}-${MONTHS_NL[state.month - 1]}`;
+            showToast('Slides voorbereiden om te delen of op te slaan...');
+
+            try {
+                const files = [];
+                for (let i = 0; i < state.slides.length; i++) {
+                    const dataUrl = renderSlideToCanvas(i);
+                    const res = await fetch(dataUrl);
+                    const blob = await res.blob();
+                    files.push(new File([blob], `on-this-day-${dateSlug}-slide-${i + 1}.png`, { type: 'image/png' }));
+                }
+
+                if (navigator.canShare && navigator.canShare({ files })) {
+                    await navigator.share({
+                        files,
+                        title: `On This Day — ${formatDateNL(state.day, state.month)}`,
+                        text: els.captionTextarea.value
+                    });
+                    showToast('Slides gedeeld / opgeslagen!');
+                } else {
+                    // Fallback to standard sequential PNG download
+                    await downloadAllSlides();
+                }
+            } catch (err) {
+                if (err.name !== 'AbortError') {
+                    await downloadAllSlides();
+                }
+            }
+        }
+
+        function updateWikiBadge(status, text) {
+            els.wikiStatusText.textContent = text;
+            if (status === 'live') {
+                els.wikiStatusBadge.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-emerald-500/10 border border-emerald-500/30 text-emerald-300';
+                els.wikiStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+            } else if (status === 'loading') {
+                els.wikiStatusBadge.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-amber-500/10 border border-amber-500/30 text-amber-300';
+                els.wikiStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+            } else {
+                els.wikiStatusBadge.className = 'flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-medium bg-rose-500/15 border border-rose-500/40 text-rose-200';
+                els.wikiStatusDot.className = 'w-2 h-2 rounded-full bg-rose-400';
+            }
+        }
+
+        /**
+         * Non-blocking Toast Notification Helper
+         */
+        function showToast(message, type = 'success') {
+            if (!els.toastContainer) return;
+            const toast = document.createElement('div');
+            const colorClasses = type === 'error'
+                ? 'bg-rose-950/95 border-rose-500/50 text-rose-100'
+                : 'bg-slate-900/95 border-amber-500/50 text-amber-100';
+            toast.className = `px-4 py-3 rounded-2xl border shadow-2xl text-xs font-medium backdrop-blur-md transition-all duration-300 ${colorClasses}`;
+            toast.textContent = message;
+            els.toastContainer.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        /**
+         * Date & Year Formatting Helpers
+         */
+        function formatDateNL(day, month) {
+            const monthName = MONTHS_NL[month - 1] || MONTHS_NL[11];
+            return `${day} ${monthName}`;
+        }
+
+        function formatYearNL(year) {
+            if (year < 0) return `${Math.abs(year)} v.Chr.`;
+            return String(year);
+        }
+
+        /**
+         * Populate Day & Month Selectors (supports all 366 days)
+         */
+        function populateDayOptions() {
+            const maxDays = DAYS_IN_MONTH[state.month - 1] || 31;
+            if (state.day > maxDays) {
+                state.day = maxDays;
+            }
+            let optionsHtml = '';
+            for (let d = 1; d <= maxDays; d++) {
+                const selected = d === state.day ? 'selected' : '';
+                optionsHtml += `<option value="${d}" ${selected}>${d}</option>`;
+            }
+            els.daySelect.innerHTML = optionsHtml;
+        }
+
+        function initDateControls() {
+            let monthOptionsHtml = '';
+            MONTHS_NL.forEach((name, idx) => {
+                const monthNum = idx + 1;
+                const selected = monthNum === state.month ? 'selected' : '';
+                const label = name.charAt(0).toUpperCase() + name.slice(1);
+                monthOptionsHtml += `<option value="${monthNum}" ${selected}>${label}</option>`;
+            });
+            els.monthSelect.innerHTML = monthOptionsHtml;
+            populateDayOptions();
+        }
+
+        /**
+         * Parse MediaWiki Date Page HTML into Structured Historical Events
+         * Supports both nested category lists (e.g. NL Wiki "Algemeen" -> <ul><li>1941 - ...</li></ul>)
+         * and nested year lists (e.g. <li>1941<ul><li>Event...</li></ul></li>)
+         */
+        function getDirectLiClone(liElement) {
+            const clone = liElement.cloneNode(true);
+            clone.querySelectorAll('ul, ol, sup.reference').forEach((el) => el.remove());
+            return clone;
+        }
+
+        function parseMediaWikiDateHtml(htmlString, lang) {
+            if (!htmlString) return [];
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(htmlString, 'text/html');
+            const root = doc.querySelector('.mw-parser-output') || doc.body;
+            const parsedEvents = [];
+            let inEventsSection = false;
+            let reachedNextMainSection = false;
+
+            const nodes = root.querySelectorAll('h2, li');
+            nodes.forEach((node) => {
+                if (reachedNextMainSection) return;
+
+                if (node.tagName === 'H2') {
+                    const headingText = node.textContent.replace(/\[.*?\]/g, '').trim().toLowerCase();
+                    if (headingText.includes('gebeurtenissen') || headingText.includes('events')) {
+                        inEventsSection = true;
+                    } else if (inEventsSection) {
+                        reachedNextMainSection = true;
+                    }
+                    return;
+                }
+
+                if (!inEventsSection || node.tagName !== 'LI') return;
+
+                const directClone = getDirectLiClone(node);
+                const rawText = directClone.textContent.replace(/\[\d+\]/g, '').replace(/\s+/g, ' ').trim();
+                if (!rawText) return;
+
+                // Case 1: Direct item starts with "YEAR - Description" (works both top-level & inside category bullets like "Algemeen")
+                const directMatch = rawText.match(/^(\d{1,4})\s*(v\.Chr\.|BC|BCE)?\s*[–—\-\u2010-\u2015\u2212:]\s*(.+)$/i);
+                if (directMatch) {
+                    let year = parseInt(directMatch[1], 10);
+                    if (directMatch[2]) year = -year;
+                    const cleanDescription = directMatch[3].trim();
+                    const ev = extractEventFromLi(directClone, year, lang, cleanDescription);
+                    if (ev) parsedEvents.push(ev);
+                    return;
+                }
+
+                // Case 2: Sub-item inside a bare year bullet (e.g. <li>1941<ul><li>Event description</li></ul></li>)
+                const parentLi = node.parentElement?.closest('li');
+                if (parentLi && inEventsSection) {
+                    const parentClone = getDirectLiClone(parentLi);
+                    const parentText = parentClone.textContent.replace(/\[\d+\]/g, '').trim();
+                    const parentYearMatch = parentText.match(/^(\d{1,4})\s*(v\.Chr\.|BC|BCE)?$/i);
+                    if (parentYearMatch && rawText.length >= 12) {
+                        let year = parseInt(parentYearMatch[1], 10);
+                        if (parentYearMatch[2]) year = -year;
+                        const ev = extractEventFromLi(directClone, year, lang, rawText);
+                        if (ev) parsedEvents.push(ev);
+                    }
+                }
+            });
+
+            return parsedEvents;
+        }
+
+        function extractEventFromLi(liElement, year, lang, preCleanedText = null) {
+            const text = (preCleanedText || liElement.textContent.replace(/\[\d+\]/g, '').trim());
+            if (!text || text.length < 12) return null;
+
+            // Find the main subject link (ignoring year links)
+            const links = Array.from(liElement.querySelectorAll('a[href^="/wiki/"]'));
+            let subjectLink = links.find((a) => {
+                const href = a.getAttribute('href') || '';
+                const label = a.textContent.trim();
+                if (href.includes(':')) return false;
+                if (/^\d{1,4}(\s*v\.Chr\.)?$/i.test(label)) return false;
+                return label.length > 1;
+            });
+
+            let rawTitle = '';
+            let title = '';
+            let articleUrl = `https://${lang}.wikipedia.org/wiki/${state.day}_${lang === 'nl' ? MONTHS_NL[state.month - 1] : MONTHS_EN[state.month - 1]}`;
+
+            if (subjectLink) {
+                const href = subjectLink.getAttribute('href');
+                rawTitle = decodeURIComponent(href.replace(/^\/wiki\//, '')).replace(/_/g, ' ');
+                title = subjectLink.getAttribute('title') || subjectLink.textContent.trim() || rawTitle;
+                articleUrl = `https://${lang}.wikipedia.org${href}`;
+            } else {
+                title = text.split(/[.,;]/)[0].slice(0, 65).trim();
+                rawTitle = title;
+            }
+
+            return {
+                year,
+                title,
+                rawTitle,
+                text,
+                extract: '',
+                thumbnail: null,
+                articleUrl
+            };
+        }
+
+        /**
+         * Fetch Live 'On This Day' Events from Wikipedia for Any Selected Date
+         */
+        async function fetchWikipediaOnThisDay() {
+            const dateLabelNL = formatDateNL(state.day, state.month);
+            els.selectedDateLabel.textContent = dateLabelNL;
+            els.igHeaderDate.textContent = dateLabelNL;
+            const cleanHandle = state.igHandle.replace(/^@/, '');
+            els.igHeaderHandle.textContent = cleanHandle;
+            els.igFooterHandle.textContent = cleanHandle;
+
+            updateWikiBadge('loading', `Laden van ${dateLabelNL}...`);
+            els.eventsListContainer.innerHTML = `
+                <div class="p-6 text-center text-xs text-slate-400 bg-slate-800/40 rounded-xl animate-pulse">
+                    Historische gebeurtenissen van ${dateLabelNL} ophalen van Wikipedia...
+                </div>
+            `;
+
+            let loadedEvents = [];
+
+            try {
+                if (state.lang === 'nl') {
+                    const pageTitle = `${state.day}_${MONTHS_NL[state.month - 1]}`;
+                    const apiUrl = `https://nl.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(pageTitle)}&prop=text&redirects=1&format=json&origin=*`;
+                    const response = await fetch(apiUrl);
+                    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                    const data = await response.json();
+                    const html = typeof data.parse?.text === 'string' ? data.parse.text : (data.parse?.text?.['*'] || '');
+                    loadedEvents = parseMediaWikiDateHtml(html, 'nl');
+                } else {
+                    const mm = String(state.month).padStart(2, '0');
+                    const dd = String(state.day).padStart(2, '0');
+                    const restUrl = `https://en.wikipedia.org/api/rest_v1/feed/onthisday/events/${mm}/${dd}`;
+                    const response = await fetch(restUrl);
+                    if (response.ok) {
+                        const data = await response.json();
+                        loadedEvents = (data.events || []).map((item) => {
+                            const firstPage = item.pages?.[0];
+                            return {
+                                year: item.year,
+                                title: firstPage?.normalizedtitle || firstPage?.title || item.text.slice(0, 55),
+                                rawTitle: firstPage?.title || '',
+                                text: item.text,
+                                extract: firstPage?.extract || '',
+                                thumbnail: firstPage?.thumbnail?.source || null,
+                                articleUrl: firstPage?.content_urls?.desktop?.page || `https://en.wikipedia.org/wiki/${MONTHS_EN[state.month - 1]}_${state.day}`
+                            };
+                        });
+                    } else {
+                        const pageTitle = `${MONTHS_EN[state.month - 1]}_${state.day}`;
+                        const fallbackUrl = `https://en.wikipedia.org/w/api.php?action=parse&page=${encodeURIComponent(pageTitle)}&prop=text&redirects=1&format=json&origin=*`;
+                        const fbRes = await fetch(fallbackUrl);
+                        const fbData = await fbRes.json();
+                        const fbHtml = typeof fbData.parse?.text === 'string' ? fbData.parse.text : (fbData.parse?.text?.['*'] || '');
+                        loadedEvents = parseMediaWikiDateHtml(fbHtml, 'en');
+                    }
+                }
+
+                if (loadedEvents.length === 0) {
+                    throw new Error('Geen gebeurtenissen geparsed');
+                }
+
+                state.events = loadedEvents;
+                state.selectedEventIndex = 0;
+                updateWikiBadge('live', `Live Wikipedia (${loadedEvents.length} feiten)`);
+                applyEventFiltersAndRender();
+                await selectEvent(0);
+            } catch (error) {
+                console.error('Wikipedia fetch fout:', error);
+                updateWikiBadge('error', 'Verbindingsfout met Wikipedia');
+                els.eventsListContainer.innerHTML = `
+                    <div class="p-4 text-center text-xs text-rose-200 bg-rose-950/40 border border-rose-500/30 rounded-xl space-y-2">
+                        <p>Kon de Wikipedia-pagina voor <strong>${dateLabelNL}</strong> niet laden. Controleer je internetverbinding.</p>
+                        <button type="button" onclick="fetchWikipediaOnThisDay()" class="px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 font-bold">
+                            Opnieuw proberen
+                        </button>
+                    </div>
+                `;
+            }
+        }
+
+        /**
+         * Filter and Sort Events List
+         */
+        function applyEventFiltersAndRender() {
+            const q = state.searchQuery.trim().toLowerCase();
+            let list = state.events.map((ev, idx) => ({ ...ev, _origIndex: idx }));
+
+            if (q) {
+                list = list.filter(ev =>
+                    String(ev.year).includes(q) ||
+                    ev.title.toLowerCase().includes(q) ||
+                    ev.text.toLowerCase().includes(q)
+                );
+            }
+
+            list.sort((a, b) => {
+                return state.sortOrder === 'oldest' ? a.year - b.year : b.year - a.year;
+            });
+
+            state.filteredEvents = list;
+            renderEventsList();
+        }
+
+        /**
+         * Render Clickable List of Wikipedia Events
+         */
+        function renderEventsList() {
+            els.eventCountBadge.textContent = `${state.filteredEvents.length} van ${state.events.length} feiten`;
+
+            if (state.filteredEvents.length === 0) {
+                els.eventsListContainer.innerHTML = `
+                    <div class="p-4 text-center text-xs text-slate-400 bg-slate-800/40 rounded-xl">
+                        Geen gebeurtenissen gevonden voor deze zoekopdracht.
+                    </div>
+                `;
+                return;
+            }
+
+            els.eventsListContainer.innerHTML = state.filteredEvents.map((ev) => {
+                const origIndex = ev._origIndex;
+                const isSelected = origIndex === state.selectedEventIndex;
+                return `
+                    <button type="button" data-index="${origIndex}"
+                        class="event-item-btn w-full text-left p-3 rounded-xl border transition flex items-start gap-3 ${
+                            isSelected
+                                ? 'bg-amber-500/15 border-amber-500/60 shadow-md'
+                                : 'bg-slate-800/50 border-slate-800 hover:bg-slate-800 hover:border-slate-700'
+                        }">
+                        <span class="shrink-0 px-2 py-1 rounded-lg text-xs font-bold ${
+                            isSelected ? 'bg-amber-500 text-slate-950' : 'bg-slate-700 text-amber-300'
+                        }">
+                            ${formatYearNL(ev.year)}
+                        </span>
+                        <div class="min-w-0 flex-1">
+                            <div class="text-xs font-bold text-white truncate mb-0.5">${escapeHtml(ev.title)}</div>
+                            <p class="text-xs text-slate-300 line-clamp-2 leading-relaxed">${escapeHtml(ev.text)}</p>
+                        </div>
+                    </button>
+                `;
+            }).join('');
+
+            // Attach click listeners
+            document.querySelectorAll('.event-item-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const idx = parseInt(btn.getAttribute('data-index'), 10);
+                    selectEvent(idx);
+                });
+            });
+        }
+
+        /**
+         * Select an Event and Fetch Extended Intro & High-Res Thumbnail from Wikipedia Action API
+         */
+        async function selectEvent(index) {
+            state.selectedEventIndex = index;
+            renderEventsList();
+
+            const ev = state.events[index];
+            if (!ev) return;
+
+            // Update source article link
+            els.wikiArticleLink.href = ev.articleUrl;
+            els.wikiArticleLink.classList.remove('hidden');
+            els.wikiArticleLink.classList.add('inline-flex');
+
+            state.articleDetails = {
+                title: ev.title,
+                extract: ev.extract || ev.text,
+                thumbnail: ev.thumbnail,
+                url: ev.articleUrl
+            };
+
+            try {
+                const apiUrl = `https://${state.lang}.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(ev.rawTitle || ev.title)}&prop=extracts|pageimages&exintro=1&explaintext=1&pithumbsize=1000&redirects=1&format=json&origin=*`;
+                const res = await fetch(apiUrl);
+                if (res.ok) {
+                    const json = await res.json();
+                    const pages = json.query?.pages || {};
+                    const pageId = Object.keys(pages)[0];
+                    if (pageId && pageId !== '-1') {
+                        const pageData = pages[pageId];
+                        if (pageData.extract && pageData.extract.length > 35) {
+                            state.articleDetails.extract = pageData.extract;
+                            ev.extract = pageData.extract;
+                        }
+                        if (pageData.thumbnail?.source) {
+                            state.articleDetails.thumbnail = pageData.thumbnail.source;
+                            ev.thumbnail = pageData.thumbnail.source;
+                        }
+                        ev._enriched = true;
+                    }
+                }
+            } catch (e) {
+                console.warn('Action API extract fetch overgeslagen:', e);
+            }
+
+            const activeImageUrl = state.customImageUrl.trim() || state.articleDetails.thumbnail;
+            await prepareWikipediaImage(activeImageUrl);
+            generateCarouselStory();
+        }
+
+        /**
+         * Safely load Wikipedia thumbnail for both DOM preview and CORS-safe Canvas export
+         */
+        async function prepareWikipediaImage(url) {
+            state.loadedImageObj = null;
+            state.imageCorsSafe = false;
+
+            if (!url) {
+                els.wikiImageStatus.textContent = 'Geen archieffoto bij dit artikel';
+                return;
+            }
+
+            els.wikiImageStatus.textContent = 'Archieffoto laden...';
+
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    state.loadedImageObj = img;
+                    state.imageCorsSafe = true;
+                    els.wikiImageStatus.textContent = 'Archieffoto gereed (export-veilig)';
+                    resolve();
+                };
+                img.onerror = () => {
+                    // Fallback without crossOrigin for preview only
+                    const fallbackImg = new Image();
+                    fallbackImg.onload = () => {
+                        state.loadedImageObj = fallbackImg;
+                        state.imageCorsSafe = false;
+                        els.wikiImageStatus.textContent = 'Archieffoto actief (alleen preview)';
+                        resolve();
+                    };
+                    fallbackImg.onerror = () => {
+                        state.loadedImageObj = null;
+                        els.wikiImageStatus.textContent = 'Afbeelding niet beschikbaar';
+                        resolve();
+                    };
+                    fallbackImg.src = url;
+                };
+                img.src = url;
+            });
+        }
+
+        /**
+         * Split clean sentences from Wikipedia text
+         */
+        function splitIntoSentences(text) {
+            if (!text) return [];
+            const cleaned = text
+                .replace(/\([^)]*\)/g, '') // Remove parenthetical pronunciation/dates for cleaner storytelling
+                .replace(/\s+/g, ' ')
+                .trim();
+            const matches = cleaned.match(/[^.!?]+[.!?]+/g);
+            return matches ? matches.map(s => s.trim()).filter(s => s.length > 15) : [cleaned];
+        }
+
+        /**
+         * Generate Suspenseful Multi-Slide Story from Wikipedia Fact
+         */
+        function generateCarouselStory() {
+            const ev = state.events[state.selectedEventIndex];
+            if (!ev) return;
+
+            const dateUpper = formatDateNL(state.day, state.month).toUpperCase();
+            const dateLower = formatDateNL(state.day, state.month);
+            const yearStr = formatYearNL(ev.year);
+            const isEnSource = state.lang === 'en' && state.dutchWrapperForEn;
+            const style = state.storyStyle;
+            const seed = state.variationSeed;
+
+            const eventSentences = splitIntoSentences(ev.text);
+            const extractSentences = splitIntoSentences(state.articleDetails.extract);
+
+            // Hooks variations per style
+            const suspenseHooks = [
+                `Op ${dateLower} veranderde één onverwachte wending de loop van de geschiedenis...`,
+                `Wat er op ${dateLower} gebeurde, zag vrijwel niemand aankomen. Maar de gevolgen waren gigantisch.`,
+                `Eén dag. Eén beslissend moment op ${dateLower} dat de wereld voorgoed op zijn kop zette.`,
+                `Duik mee terug in de tijd naar ${dateLower}: een verhaal van spanning, keuzes en een historisch keerpunt.`
+            ];
+
+            const immersiveHooks = [
+                `Op ${dateLower} vond een gebeurtenis plaats die diepe sporen naliet in onze geschiedenis.`,
+                `Een blik in de archieven van ${dateLower}: het verhaal achter ${ev.title}.`,
+                `Hoe een ogenschijnlijk gewone ${dateLower} uitgroeide tot een legendarisch moment in de tijd.`
+            ];
+
+            const punchyHooks = [
+                `Dit gebeurde er op ${dateLower} in de geschiedenis. En dit is waarom jij het moet kennen.`,
+                `Geschiedenis in 60 seconden: het opmerkelijke verhaal van ${dateLower}.`,
+                `${dateLower}: het moment waarop alles kantelde rondom ${ev.title}.`
+            ];
+
+            let hookPool = suspenseHooks;
+            if (style === 'immersive') hookPool = immersiveHooks;
+            if (style === 'punchy') hookPool = punchyHooks;
+
+            const chosenHook = hookPool[seed % hookPool.length];
+            const slide1Headline = state.hideYearOnSlide1 ? dateUpper : `${dateUpper} • ${yearStr}`;
+
+            // Build Slide 2 (De Aanloop / Context)
+            let contextBody = '';
+            if (isEnSource) {
+                contextBody = `We reizen terug naar het jaar ${yearStr}. Rond deze periode stond '${ev.title}' centraal op het wereldtoneel.\n\n"${extractSentences[0] || ev.text}"`;
+            } else {
+                const introPart = extractSentences.slice(0, 2).join(' ');
+                if (style === 'suspense') {
+                    contextBody = `We spoelen de tijd terug naar ${yearStr}. De spanning rondom ${ev.title} liep in deze periode steeds verder op.\n\n${introPart || ev.text}`;
+                } else if (style === 'punchy') {
+                    contextBody = `Jaar: ${yearStr}.\nOnderwerp: ${ev.title}.\n\n${extractSentences[0] || ev.text}`;
+                } else {
+                    contextBody = `In het jaar ${yearStr} bevond de wereld zich op een belangrijk kruispunt.\n\n${introPart || ev.text}`;
+                }
+            }
+
+            // Build Slide 3 (Het Keerpunt / De Gebeurtenis)
+            let eventBody = '';
+            const mainEventText = eventSentences.join(' ');
+            if (isEnSource) {
+                eventBody = `Op ${dateLower} ${yearStr} kwam alles tot een climax:\n\n"${mainEventText}"`;
+            } else {
+                if (style === 'suspense') {
+                    eventBody = `En toen brak ${dateLower} ${yearStr} aan. Het moment waarop alles beslist werd:\n\n${mainEventText}`;
+                } else if (style === 'punchy') {
+                    eventBody = `Wat er precies gebeurde op ${dateLower} ${yearStr}:\n\n${mainEventText}`;
+                } else {
+                    eventBody = `Op ${dateLower} ${yearStr} voltrok zich het beslissende moment:\n\n${mainEventText}`;
+                }
+            }
+
+            // Build Slide 4 (De Impact & Nalatenschap)
+            const legacySentences = extractSentences.slice(2, 4).join(' ');
+            let impactBody = '';
+            if (isEnSource) {
+                impactBody = legacySentences
+                    ? `De gevolgen van ${dateLower} ${yearStr} werkten nog jarenlang door:\n\n"${legacySentences}"`
+                    : `Deze gebeurtenis rondom ${ev.title} groeide uit tot een blijvend ijkpunt in de wereldgeschiedenis.`;
+            } else {
+                if (legacySentences) {
+                    impactBody = `De nasleep van ${dateLower} ${yearStr} liet een blijvende indruk achter:\n\n${legacySentences}`;
+                } else {
+                    impactBody = `Tot op de dag van vandaag geldt ${dateLower} ${yearStr} als een sleutelmoment rondom ${ev.title} dat onze blik op de geschiedenis mede heeft gevormd.`;
+                }
+            }
+
+            const newSlides = [
+                {
+                    id: 'slide-1',
+                    type: 'hook',
+                    eyebrow: 'ON THIS DAY',
+                    headline: slide1Headline,
+                    body: chosenHook,
+                    footer: 'Swipe om het verhaal te ontdekken →'
+                },
+                {
+                    id: 'slide-2',
+                    type: 'context',
+                    eyebrow: `DE AANLOOP • ${yearStr}`,
+                    headline: ev.title,
+                    body: contextBody,
+                    footer: 'Lees verder op de volgende slide →'
+                },
+                {
+                    id: 'slide-3',
+                    type: 'climax',
+                    eyebrow: `HET KEERPUNT • ${dateUpper}`,
+                    headline: `Wat er gebeurde in ${yearStr}`,
+                    body: eventBody,
+                    footer: 'Wat waren de gevolgen? →'
+                },
+                {
+                    id: 'slide-4',
+                    type: 'impact',
+                    eyebrow: 'DE NALATENSCHAP',
+                    headline: 'Waarom we dit niet vergeten',
+                    body: impactBody,
+                    footer: `Bron: Wikipedia (${state.lang.toUpperCase()})`
+                }
+            ];
+
+            if (state.includeSlide5) {
+                newSlides.push({
+                    id: 'slide-5',
+                    type: 'cta',
+                    eyebrow: 'WAT DENK JIJ?',
+                    headline: 'Kende jij dit verhaal al?',
+                    body: `Laat het weten in de reacties hieronder! 👇\n\nSla deze post op 📌 & volg ${state.igHandle} voor dagelijkse geschiedenis.`,
+                    footer: `Volg ${state.igHandle} • Bron: Wikipedia`
+                });
+            }
+
+            state.slides = newSlides;
+            if (state.currentSlideIndex >= state.slides.length) {
+                state.currentSlideIndex = 0;
+            }
+
+            renderEditorTabs();
+            loadSlideIntoEditor();
+            renderSlidePreview();
+            generateInstagramCaption();
+        }
+
+        /**
+         * Editor Tabs & Form Sync
+         */
+        function renderEditorTabs() {
+            els.editorSlideTabs.innerHTML = state.slides.map((s, idx) => {
+                const active = idx === state.currentSlideIndex;
+                return `
+                    <button type="button" data-slide-idx="${idx}"
+                        class="editor-tab-btn shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
+                            active
+                                ? 'bg-amber-500 text-slate-950 shadow'
+                                : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                        }">
+                        Slide ${idx + 1}
+                    </button>
+                `;
+            }).join('');
+
+            document.querySelectorAll('.editor-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    goToSlide(parseInt(btn.getAttribute('data-slide-idx'), 10));
+                });
+            });
+        }
+
+        function loadSlideIntoEditor() {
+            const slide = state.slides[state.currentSlideIndex];
+            if (!slide) return;
+            els.editorSlideIndicator.textContent = `Slide ${state.currentSlideIndex + 1} van ${state.slides.length}`;
+            els.editEyebrow.value = slide.eyebrow;
+            els.editHeadline.value = slide.headline;
+            els.editBody.value = slide.body;
+            els.editFooter.value = slide.footer;
+        }
+
+        function handleEditorInput() {
+            const slide = state.slides[state.currentSlideIndex];
+            if (!slide) return;
+            slide.eyebrow = els.editEyebrow.value;
+            slide.headline = els.editHeadline.value;
+            slide.body = els.editBody.value;
+            slide.footer = els.editFooter.value;
+            renderSlidePreview();
+        }
+
+        function goToSlide(idx) {
+            if (idx < 0) idx = state.slides.length - 1;
+            if (idx >= state.slides.length) idx = 0;
+            state.currentSlideIndex = idx;
+            renderEditorTabs();
+            loadSlideIntoEditor();
+            renderSlidePreview();
+        }
+
+        /**
+         * Render Live Instagram 4:5 Slide Preview
+         */
+        function renderSlidePreview() {
+            const slide = state.slides[state.currentSlideIndex];
+            if (!slide) return;
+
+            const total = state.slides.length;
+            const currentNum = state.currentSlideIndex + 1;
+            const theme = state.theme;
+            const hasImage = state.showWikiImage && state.loadedImageObj;
+
+            els.slideCounterBadge.textContent = `${currentNum} / ${total}`;
+            els.slideNavLabel.textContent = `Slide ${currentNum} van ${total}`;
+
+            // Render Dots
+            els.igCarouselDots.innerHTML = state.slides.map((_, idx) => `
+                <button type="button" onclick="goToSlide(${idx})"
+                    class="w-1.5 h-1.5 rounded-full transition-all ${
+                        idx === state.currentSlideIndex ? 'bg-sky-500 scale-125' : 'bg-slate-300'
+                    }"></button>
+            `).join('');
+
+            // Theme styling definitions
+            let containerClasses = '';
+            let eyebrowClasses = '';
+            let headlineClasses = '';
+            let bodyClasses = '';
+            let footerClasses = '';
+            let badgeClasses = '';
+            let decorativeLine = '';
+
+            if (theme === 'dark-historical') {
+                containerClasses = 'bg-gradient-to-br from-slate-950 via-[#0d1324] to-slate-900 text-slate-100 bg-noise';
+                eyebrowClasses = 'text-amber-400 tracking-[0.22em] font-bold text-xs uppercase';
+                headlineClasses = slide.type === 'hook'
+                    ? 'font-cinzel text-3xl sm:text-4xl font-extrabold text-white tracking-wide leading-tight'
+                    : 'font-serif text-2xl sm:text-[26px] font-bold text-amber-50 leading-snug';
+                bodyClasses = 'text-slate-200 text-xs sm:text-[13px] leading-relaxed';
+                footerClasses = 'text-amber-300/90 text-[11px] font-medium border-t border-amber-500/25 pt-3';
+                badgeClasses = 'border border-amber-500/40 bg-amber-500/10 text-amber-300';
+                decorativeLine = '<div class="w-12 h-0.5 bg-gradient-to-r from-amber-400 to-transparent my-3"></div>';
+            } else if (theme === 'vintage-archive') {
+                containerClasses = 'bg-parchment text-stone-900';
+                eyebrowClasses = 'text-amber-900 tracking-[0.2em] font-bold text-xs uppercase font-serif';
+                headlineClasses = slide.type === 'hook'
+                    ? 'font-serif text-3xl sm:text-4xl font-extrabold text-stone-900 leading-tight'
+                    : 'font-serif text-2xl sm:text-[25px] font-bold text-stone-900 leading-snug';
+                bodyClasses = 'text-stone-800 text-xs sm:text-[13px] leading-relaxed font-serif';
+                footerClasses = 'text-amber-950 text-[11px] font-semibold border-t border-stone-400/60 pt-3 font-serif italic';
+                badgeClasses = 'border border-stone-500/50 bg-stone-800/5 text-stone-800 font-serif';
+                decorativeLine = '<div class="w-16 h-[2px] bg-amber-900/50 my-3"></div>';
+            } else {
+                // Modern Editorial
+                containerClasses = 'bg-zinc-50 text-zinc-950';
+                eyebrowClasses = 'text-red-600 tracking-[0.18em] font-extrabold text-xs uppercase font-grotesk';
+                headlineClasses = slide.type === 'hook'
+                    ? 'font-grotesk text-3xl sm:text-4xl font-bold text-zinc-950 tracking-tight leading-none uppercase'
+                    : 'font-grotesk text-2xl sm:text-[26px] font-bold text-zinc-950 tracking-tight leading-tight';
+                bodyClasses = 'text-zinc-700 text-xs sm:text-[13px] leading-relaxed font-normal';
+                footerClasses = 'text-zinc-900 text-[11px] font-bold border-t-2 border-zinc-950 pt-3 font-grotesk uppercase tracking-wider';
+                badgeClasses = 'bg-zinc-950 text-white font-grotesk';
+                decorativeLine = '<div class="w-10 h-1 bg-red-600 my-3"></div>';
+            }
+
+            // Format paragraphs
+            const paragraphsHtml = slide.body
+                .split('\n\n')
+                .filter(p => p.trim())
+                .map(p => `<p class="mb-2.5 last:mb-0">${escapeHtml(p).replace(/\n/g, '<br>')}</p>`)
+                .join('');
+
+            // Optional Wikipedia image banner/overlay
+            let bgOverlayHtml = '';
+            let inlineCardImageHtml = '';
+
+            if (hasImage) {
+                const imgSrc = state.customImageUrl.trim() || state.articleDetails.thumbnail;
+                if (slide.type === 'hook') {
+                    bgOverlayHtml = `
+                        <img src="${imgSrc}" alt="" class="absolute inset-0 w-full h-full object-cover opacity-20 mix-blend-luminosity pointer-events-none">
+                        <div class="absolute inset-0 ${theme === 'dark-historical' ? 'bg-gradient-to-t from-slate-950 via-slate-950/75 to-slate-950/60' : theme === 'vintage-archive' ? 'bg-[#f4ebd8]/85' : 'bg-white/85'} pointer-events-none"></div>
+                    `;
+                } else if (slide.type === 'context' || slide.type === 'climax') {
+                    inlineCardImageHtml = `
+                        <div class="w-full h-24 rounded-xl overflow-hidden mb-3 border ${theme === 'dark-historical' ? 'border-amber-500/25' : 'border-stone-400/40'} shrink-0">
+                            <img src="${imgSrc}" alt="${escapeHtml(state.articleDetails.title)}" class="w-full h-full object-cover ${theme === 'vintage-archive' ? 'sepia-[.35]' : ''}">
+                        </div>
+                    `;
+                }
+            }
+
+            // Vintage inner frame border
+            const innerFrame = theme === 'vintage-archive'
+                ? `<div class="absolute inset-3 border border-stone-500/35 pointer-events-none"></div>`
+                : theme === 'dark-historical'
+                ? `<div class="absolute inset-3 border border-amber-500/15 rounded-xl pointer-events-none"></div>`
+                : '';
+
+            els.slidePreviewContainer.className = `relative w-full aspect-4-5 overflow-hidden select-none group transition-colors duration-300 ${containerClasses}`;
+            els.slidePreviewContainer.innerHTML = `
+                ${bgOverlayHtml}
+                ${innerFrame}
+
+                <!-- Slide Content Layout -->
+                <div class="relative z-10 h-full p-7 flex flex-col justify-between">
+                    <!-- Top Header inside Slide -->
+                    <div class="flex items-center justify-between">
+                        <span class="${eyebrowClasses}">${escapeHtml(slide.eyebrow)}</span>
+                        <span class="px-2 py-0.5 rounded text-[10px] font-bold ${badgeClasses}">
+                            ${currentNum}/${total}
+                        </span>
+                    </div>
+
+                    <!-- Center Narrative Content -->
+                    <div class="my-auto py-2 flex flex-col justify-center">
+                        ${inlineCardImageHtml}
+                        <h3 class="${headlineClasses}">${escapeHtml(slide.headline)}</h3>
+                        ${decorativeLine}
+                        <div class="${bodyClasses}">
+                            ${paragraphsHtml}
+                        </div>
+                    </div>
+
+                    <!-- Bottom Footer / Swipe Cue -->
+                    <div class="${footerClasses} flex items-center justify-between gap-2">
+                        <span>${escapeHtml(slide.footer)}</span>
+                    </div>
+                </div>
+
+                <!-- Hover Left/Right Quick Navigation Arrows -->
+                <button type="button" onclick="goToSlide(${state.currentSlideIndex - 1})"
+                    class="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition flex items-center justify-center hover:bg-black/75"
+                    aria-label="Vorige slide">
+                    ‹
+                </button>
+                <button type="button" onclick="goToSlide(${state.currentSlideIndex + 1})"
+                    class="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/50 text-white opacity-0 group-hover:opacity-100 transition flex items-center justify-center hover:bg-black/75"
+                    aria-label="Volgende slide">
+                    ›
+                </button>
+            `;
+        }
+
+        /**
+         * Generate Instagram Caption with Hook, Summary, Source & Hashtags
+         */
+        function generateInstagramCaption() {
+            const ev = state.events[state.selectedEventIndex];
+            if (!ev) return;
+
+            const dateLower = formatDateNL(state.day, state.month);
+            const dateTag = `#${state.day}${MONTHS_NL[state.month - 1].charAt(0).toUpperCase() + MONTHS_NL[state.month - 1].slice(1)}`;
+            const yearStr = formatYearNL(ev.year);
+            const hookLine = state.slides[0]?.body || `Op ${dateLower} veranderde alles...`;
+
+            const caption = [
+                `⏳ ON THIS DAY — ${dateLower.toUpperCase()}`,
+                ``,
+                `${hookLine}`,
+                ``,
+                `Swipe door alle slides om te ontdekken wat er in ${yearStr} rondom "${ev.title}" gebeurde. 👉`,
+                ``,
+                `💬 Kende jij dit historische moment al? Laat het weten in de reacties!`,
+                `📌 Sla deze post op & volg ${state.igHandle} voor dagelijkse geschiedenis.`,
+                ``,
+                `📚 Bron: Wikipedia (${ev.articleUrl})`,
+                ``,
+                `#OnThisDay #Geschiedenis ${dateTag} #VandaagInDeGeschiedenis #Historie #Weetjes #Wikipedia #Wereldgeschiedenis`
+            ].join('\n');
+
+            els.captionTextarea.value = caption;
+            els.igMiniCaptionPreview.textContent = ` ${hookLine}`;
+        }
+
+        /**
+         * ============================================================================
+         * HIGH-RESOLUTION 1080 x 1350 PX HTML5 CANVAS RENDERER FOR PNG EXPORT
+         * ============================================================================
+         */
+        function wrapCanvasText(ctx, text, maxWidth) {
+            const words = text.split(' ');
+            const lines = [];
+            let currentLine = words[0] || '';
+
+            for (let i = 1; i < words.length; i++) {
+                const word = words[i];
+                const width = ctx.measureText(currentLine + ' ' + word).width;
+                if (width < maxWidth) {
+                    currentLine += ' ' + word;
+                } else {
+                    lines.push(currentLine);
+                    currentLine = word;
+                }
+            }
+            if (currentLine) lines.push(currentLine);
+            return lines;
+        }
+
+        function renderSlideToCanvas(slideIndex) {
+            const canvas = els.exportCanvas;
+            const ctx = canvas.getContext('2d');
+            const W = 1080;
+            const H = 1350;
+            const slide = state.slides[slideIndex];
+            const total = state.slides.length;
+            const theme = state.theme;
+
+            ctx.clearRect(0, 0, W, H);
+
+            // 1. Background Fill
+            if (theme === 'dark-historical') {
+                const grad = ctx.createLinearGradient(0, 0, W, H);
+                grad.addColorStop(0, '#020617');
+                grad.addColorStop(0.5, '#0d1324');
+                grad.addColorStop(1, '#0f172a');
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+            } else if (theme === 'vintage-archive') {
+                ctx.fillStyle = '#f4ebd8';
+                ctx.fillRect(0, 0, W, H);
+                const rad = ctx.createRadialGradient(W * 0.3, H * 0.3, 50, W * 0.5, H * 0.5, 900);
+                rad.addColorStop(0, 'rgba(194, 168, 120, 0.22)');
+                rad.addColorStop(1, 'rgba(161, 130, 82, 0.12)');
+                ctx.fillStyle = rad;
+                ctx.fillRect(0, 0, W, H);
+            } else {
+                ctx.fillStyle = '#fafafa';
+                ctx.fillRect(0, 0, W, H);
+            }
+
+            // 2. CORS-Safe Wikipedia Image on Hook Slide Background
+            if (state.showWikiImage && state.loadedImageObj && state.imageCorsSafe && slide.type === 'hook') {
+                ctx.save();
+                ctx.globalAlpha = 0.22;
+                const img = state.loadedImageObj;
+                const scale = Math.max(W / img.width, H / img.height);
+                const iw = img.width * scale;
+                const ih = img.height * scale;
+                ctx.drawImage(img, (W - iw) / 2, (H - ih) / 2, iw, ih);
+                ctx.restore();
+
+                // Overlay gradient for readability
+                ctx.fillStyle = theme === 'dark-historical'
+                    ? 'rgba(2, 6, 23, 0.68)'
+                    : theme === 'vintage-archive'
+                    ? 'rgba(244, 235, 216, 0.82)'
+                    : 'rgba(250, 250, 250, 0.85)';
+                ctx.fillRect(0, 0, W, H);
+            }
+
+            // 3. Decorative Border Frame
+            if (theme === 'dark-historical') {
+                ctx.strokeStyle = 'rgba(245, 158, 11, 0.25)';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(42, 42, W - 84, H - 84);
+            } else if (theme === 'vintage-archive') {
+                ctx.strokeStyle = 'rgba(120, 113, 108, 0.45)';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(42, 42, W - 84, H - 84);
+            }
+
+            const padX = 95;
+            const contentWidth = W - padX * 2;
+
+            // 4. Top Eyebrow & Slide Counter Badge
+            ctx.textBaseline = 'top';
+            if (theme === 'dark-historical') {
+                ctx.fillStyle = '#fbbf24';
+                ctx.font = '700 28px Inter, sans-serif';
+            } else if (theme === 'vintage-archive') {
+                ctx.fillStyle = '#78350f';
+                ctx.font = '700 28px "Playfair Display", Georgia, serif';
+            } else {
+                ctx.fillStyle = '#dc2626';
+                ctx.font = '700 28px "Space Grotesk", Inter, sans-serif';
+            }
+            ctx.fillText(slide.eyebrow.toUpperCase(), padX, 95);
+
+            // Slide Badge Right
+            const badgeText = `${slideIndex + 1} / ${total}`;
+            ctx.font = '700 24px Inter, sans-serif';
+            const badgeW = ctx.measureText(badgeText).width + 36;
+            const badgeX = W - padX - badgeW;
+            ctx.fillStyle = theme === 'dark-historical'
+                ? 'rgba(245, 158, 11, 0.15)'
+                : theme === 'vintage-archive'
+                ? 'rgba(41, 37, 36, 0.08)'
+                : '#09090b';
+            ctx.fillRect(badgeX, 88, badgeW, 44);
+            ctx.fillStyle = theme === 'dark-historical'
+                ? '#fcd34d'
+                : theme === 'vintage-archive'
+                ? '#292524'
+                : '#ffffff';
+            ctx.fillText(badgeText, badgeX + 18, 98);
+
+            // 5. Optional Inline Image for Slide 2 & 3
+            let currentY = 230;
+            if (state.showWikiImage && state.loadedImageObj && state.imageCorsSafe && (slide.type === 'context' || slide.type === 'climax')) {
+                const imgBoxH = 260;
+                const img = state.loadedImageObj;
+                ctx.save();
+                ctx.beginPath();
+                ctx.roundRect(padX, currentY, contentWidth, imgBoxH, 20);
+                ctx.clip();
+
+                const scale = Math.max(contentWidth / img.width, imgBoxH / img.height);
+                const iw = img.width * scale;
+                const ih = img.height * scale;
+                ctx.drawImage(img, padX + (contentWidth - iw) / 2, currentY + (imgBoxH - ih) / 2, iw, ih);
+                ctx.restore();
+
+                ctx.strokeStyle = theme === 'dark-historical' ? 'rgba(245, 158, 11, 0.35)' : 'rgba(120, 113, 108, 0.4)';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(padX, currentY, contentWidth, imgBoxH, 20);
+                ctx.stroke();
+
+                currentY += imgBoxH + 45;
+            } else {
+                currentY = slide.type === 'hook' ? 350 : 280;
+            }
+
+            // 6. Headline
+            if (theme === 'dark-historical') {
+                ctx.fillStyle = '#ffffff';
+                ctx.font = slide.type === 'hook'
+                    ? '800 84px Cinzel, Georgia, serif'
+                    : '700 62px "Playfair Display", Georgia, serif';
+            } else if (theme === 'vintage-archive') {
+                ctx.fillStyle = '#1c1917';
+                ctx.font = slide.type === 'hook'
+                    ? '800 84px "Playfair Display", Georgia, serif'
+                    : '700 60px "Playfair Display", Georgia, serif';
+            } else {
+                ctx.fillStyle = '#09090b';
+                ctx.font = slide.type === 'hook'
+                    ? '700 86px "Space Grotesk", Inter, sans-serif'
+                    : '700 62px "Space Grotesk", Inter, sans-serif';
+            }
+
+            const headlineText = theme === 'modern-editorial' && slide.type === 'hook'
+                ? slide.headline.toUpperCase()
+                : slide.headline;
+            const headlineLines = wrapCanvasText(ctx, headlineText, contentWidth);
+            const headlineLineHeight = slide.type === 'hook' ? 96 : 74;
+
+            headlineLines.forEach(line => {
+                ctx.fillText(line, padX, currentY);
+                currentY += headlineLineHeight;
+            });
+
+            // Decorative Accent Bar
+            currentY += 16;
+            if (theme === 'dark-historical') {
+                ctx.fillStyle = '#fbbf24';
+                ctx.fillRect(padX, currentY, 130, 5);
+            } else if (theme === 'vintage-archive') {
+                ctx.fillStyle = 'rgba(120, 53, 15, 0.6)';
+                ctx.fillRect(padX, currentY, 160, 4);
+            } else {
+                ctx.fillStyle = '#dc2626';
+                ctx.fillRect(padX, currentY, 110, 10);
+            }
+            currentY += 48;
+
+            // 7. Body Paragraphs
+            if (theme === 'dark-historical') {
+                ctx.fillStyle = '#e2e8f0';
+                ctx.font = '400 35px Inter, sans-serif';
+            } else if (theme === 'vintage-archive') {
+                ctx.fillStyle = '#292524';
+                ctx.font = '400 35px "Playfair Display", Georgia, serif';
+            } else {
+                ctx.fillStyle = '#3f3f46';
+                ctx.font = '400 35px Inter, sans-serif';
+            }
+
+            const paragraphs = slide.body.split('\n\n').filter(p => p.trim());
+            paragraphs.forEach(para => {
+                const subLines = para.split('\n');
+                subLines.forEach(sub => {
+                    const wrapped = wrapCanvasText(ctx, sub, contentWidth);
+                    wrapped.forEach(wLine => {
+                        if (currentY < H - 190) {
+                            ctx.fillText(wLine, padX, currentY);
+                            currentY += 50;
+                        }
+                    });
+                });
+                currentY += 22;
+            });
+
+            // 8. Footer Line & Text
+            const footerY = H - 140;
+            ctx.strokeStyle = theme === 'dark-historical'
+                ? 'rgba(245, 158, 11, 0.3)'
+                : theme === 'vintage-archive'
+                ? 'rgba(120, 113, 108, 0.5)'
+                : '#09090b';
+            ctx.lineWidth = theme === 'modern-editorial' ? 4 : 2;
+            ctx.beginPath();
+            ctx.moveTo(padX, footerY);
+            ctx.lineTo(W - padX, footerY);
+            ctx.stroke();
+
+            if (theme === 'dark-historical') {
+                ctx.fillStyle = '#fcd34d';
+                ctx.font = '500 26px Inter, sans-serif';
+            } else if (theme === 'vintage-archive') {
+                ctx.fillStyle = '#451a03';
+                ctx.font = 'italic 600 26px "Playfair Display", Georgia, serif';
+            } else {
+                ctx.fillStyle = '#09090b';
+                ctx.font = '700 25px "Space Grotesk", Inter, sans-serif';
+            }
+            const footerText = theme === 'modern-editorial' ? slide.footer.toUpperCase() : slide.footer;
+            ctx.fillText(footerText, padX, footerY + 26);
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function triggerDownload(dataUrl, filename) {
+            const link = document.createElement('a');
+            link.download = filename;
+            link.href = dataUrl;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function downloadCurrentSlide() {
+            const dateSlug = `${state.day}-${MONTHS_NL[state.month - 1]}`;
+            const dataUrl = renderSlideToCanvas(state.currentSlideIndex);
+            triggerDownload(dataUrl, `on-this-day-${dateSlug}-slide-${state.currentSlideIndex + 1}.png`);
+            showToast(`Slide ${state.currentSlideIndex + 1} gedownload als PNG (1080×1350px)`);
+        }
+
+        async function downloadAllSlides() {
+            const dateSlug = `${state.day}-${MONTHS_NL[state.month - 1]}`;
+            showToast(`Alle ${state.slides.length} slides worden gegenereerd...`);
+
+            for (let i = 0; i < state.slides.length; i++) {
+                const dataUrl = renderSlideToCanvas(i);
+                triggerDownload(dataUrl, `on-this-day-${dateSlug}-slide-${i + 1}.png`);
+                await new Promise(r => setTimeout(r, 320));
+            }
+            showToast(`Carrousel (${state.slides.length} PNG's) succesvol gedownload!`);
+        }
+
+        /**
+         * Copy Caption using document.execCommand('copy') for reliable iFrame support
+         */
+        function copyCaptionToClipboard() {
+            els.captionTextarea.select();
+            els.captionTextarea.setSelectionRange(0, 99999);
+            try {
+                const ok = document.execCommand('copy');
+                if (ok) {
+                    showToast('Instagram caption gekopieerd naar klembord!');
+                } else {
+                    showToast('Kon niet automatisch kopiëren, selecteer tekst handmatig.', 'error');
+                }
+            } catch (err) {
+                showToast('Kon niet kopiëren naar klembord.', 'error');
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        /**
+         * Bind All UI Event Listeners
+         */
+        function bindEvents() {
+            els.monthSelect.addEventListener('change', () => {
+                state.month = parseInt(els.monthSelect.value, 10);
+                populateDayOptions();
+                fetchWikipediaOnThisDay();
+            });
+
+            els.daySelect.addEventListener('change', () => {
+                state.day = parseInt(els.daySelect.value, 10);
+                fetchWikipediaOnThisDay();
+            });
+
+            els.wikiLangSelect.addEventListener('change', () => {
+                state.lang = els.wikiLangSelect.value;
+                if (state.lang === 'en') {
+                    els.enWikiHelper.classList.remove('hidden');
+                } else {
+                    els.enWikiHelper.classList.add('hidden');
+                }
+                fetchWikipediaOnThisDay();
+            });
+
+            els.dutchStoryWrapperToggle.addEventListener('change', () => {
+                state.dutchWrapperForEn = els.dutchStoryWrapperToggle.checked;
+                generateCarouselStory();
+            });
+
+            els.todayBtn.addEventListener('click', () => {
+                const now = new Date();
+                state.month = now.getMonth() + 1;
+                state.day = now.getDate();
+                els.monthSelect.value = String(state.month);
+                populateDayOptions();
+                els.daySelect.value = String(state.day);
+                fetchWikipediaOnThisDay();
+            });
+
+            els.randomDateBtn.addEventListener('click', () => {
+                const randMonth = Math.floor(Math.random() * 12) + 1;
+                const maxDays = DAYS_IN_MONTH[randMonth - 1] || 28;
+                const randDay = Math.floor(Math.random() * maxDays) + 1;
+                state.month = randMonth;
+                state.day = randDay;
+                els.monthSelect.value = String(randMonth);
+                populateDayOptions();
+                els.daySelect.value = String(randDay);
+                fetchWikipediaOnThisDay();
+            });
+
+            els.eventSearchInput.addEventListener('input', () => {
+                state.searchQuery = els.eventSearchInput.value;
+                applyEventFiltersAndRender();
+            });
+
+            els.eventSortSelect.addEventListener('change', () => {
+                state.sortOrder = els.eventSortSelect.value;
+                applyEventFiltersAndRender();
+            });
+
+            els.igHandleInput.addEventListener('input', () => {
+                const val = els.igHandleInput.value.trim() || '@onthisday.geschiedenis';
+                state.igHandle = val.startsWith('@') ? val : `@${val}`;
+                const cleanHandle = state.igHandle.replace(/^@/, '');
+                els.igHeaderHandle.textContent = cleanHandle;
+                els.igFooterHandle.textContent = cleanHandle;
+                generateCarouselStory();
+            });
+
+            els.customImageUrlInput.addEventListener('change', async () => {
+                state.customImageUrl = els.customImageUrlInput.value.trim();
+                const targetUrl = state.customImageUrl || state.articleDetails.thumbnail;
+                await prepareWikipediaImage(targetUrl);
+                renderSlidePreview();
+            });
+
+            els.clearCustomImageBtn.addEventListener('click', async () => {
+                state.customImageUrl = '';
+                els.customImageUrlInput.value = '';
+                await prepareWikipediaImage(state.articleDetails.thumbnail);
+                renderSlidePreview();
+                showToast('Teruggezet naar originele Wikipedia-afbeelding');
+            });
+
+            els.regenerateStoryBtn.addEventListener('click', () => {
+                state.variationSeed += 1;
+                generateCarouselStory();
+                showToast('Nieuwe verhaalvariatie gegenereerd!');
+            });
+
+            // Story Style Buttons
+            document.querySelectorAll('.style-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.style-btn').forEach(b => {
+                        b.className = 'style-btn px-2.5 py-2 rounded-xl text-xs font-semibold border border-slate-700 bg-slate-800 text-slate-300 hover:border-slate-600 transition text-center';
+                    });
+                    btn.className = 'style-btn active px-2.5 py-2 rounded-xl text-xs font-semibold border border-amber-500 bg-amber-500/15 text-amber-300 transition text-center';
+                    state.storyStyle = btn.getAttribute('data-style');
+                    generateCarouselStory();
+                });
+            });
+
+            els.hideYearSlide1Toggle.addEventListener('change', () => {
+                state.hideYearOnSlide1 = els.hideYearSlide1Toggle.checked;
+                generateCarouselStory();
+            });
+
+            els.includeSlide5Toggle.addEventListener('change', () => {
+                state.includeSlide5 = els.includeSlide5Toggle.checked;
+                generateCarouselStory();
+            });
+
+            // Live Slide Editor Inputs
+            [els.editEyebrow, els.editHeadline, els.editBody, els.editFooter].forEach(input => {
+                input.addEventListener('input', handleEditorInput);
+            });
+
+            // Visual Theme Selector
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.theme-btn').forEach(b => {
+                        b.classList.remove('active', 'border-amber-500', 'text-amber-300');
+                        b.classList.add('border-slate-700', 'text-slate-300');
+                    });
+                    btn.classList.add('active', 'border-amber-500', 'text-amber-300');
+                    btn.classList.remove('border-slate-700', 'text-slate-300');
+                    state.theme = btn.getAttribute('data-theme');
+                    renderSlidePreview();
+                });
+            });
+
+            els.showWikiImageToggle.addEventListener('change', () => {
+                state.showWikiImage = els.showWikiImageToggle.checked;
+                renderSlidePreview();
+            });
+
+            els.prevSlideBtn.addEventListener('click', () => goToSlide(state.currentSlideIndex - 1));
+            els.nextSlideBtn.addEventListener('click', () => goToSlide(state.currentSlideIndex + 1));
+
+            els.downloadCurrentBtn.addEventListener('click', downloadCurrentSlide);
+            els.downloadAllBtn.addEventListener('click', downloadAllSlides);
+            els.shareMobileBtn.addEventListener('click', shareCarouselOnMobile);
+            els.copyCaptionBtn.addEventListener('click', copyCaptionToClipboard);
+
+            // Install App Modal & Native Prompt Controls
+            els.installAppBtn.addEventListener('click', () => {
+                els.installModal.classList.remove('hidden');
+            });
+
+            els.closeInstallModalBtn.addEventListener('click', () => {
+                els.installModal.classList.add('hidden');
+            });
+
+            els.installModal.addEventListener('click', (e) => {
+                if (e.target === els.installModal) {
+                    els.installModal.classList.add('hidden');
+                }
+            });
+
+            els.nativeInstallActionBtn.addEventListener('click', async () => {
+                if (!deferredInstallPrompt) return;
+                deferredInstallPrompt.prompt();
+                const choice = await deferredInstallPrompt.userChoice;
+                if (choice.outcome === 'accepted') {
+                    showToast('App wordt geïnstalleerd op je telefoon!');
+                    els.installModal.classList.add('hidden');
+                }
+                deferredInstallPrompt = null;
+            });
+
+            // Touch Swipe Gestures on Carousel Preview for Mobile Phones
+            let touchStartX = 0;
+            els.slidePreviewContainer.addEventListener('touchstart', (e) => {
+                touchStartX = e.changedTouches[0].screenX;
+            }, { passive: true });
+
+            els.slidePreviewContainer.addEventListener('touchend', (e) => {
+                const touchEndX = e.changedTouches[0].screenX;
+                const diff = touchStartX - touchEndX;
+                if (Math.abs(diff) > 40) {
+                    if (diff > 0) {
+                        goToSlide(state.currentSlideIndex + 1);
+                    } else {
+                        goToSlide(state.currentSlideIndex - 1);
+                    }
+                }
+            }, { passive: true });
+        }
+
+        // Boot Application
+        window.addEventListener('DOMContentLoaded', () => {
+            initPWA();
+            initDateControls();
+            bindEvents();
+            fetchWikipediaOnThisDay();
+        });
+    </script>
+</body>
+</html>
